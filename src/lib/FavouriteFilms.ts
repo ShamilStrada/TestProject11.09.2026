@@ -11,7 +11,6 @@ interface Fetch {
 //   url: "",
 // };
 export async function FavouriteFilm({ url }: Fetch) {
-  
   try {
     const res = await fetch(`https://api.themoviedb.org/3` + url, {
       method: 'GET',
