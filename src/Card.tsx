@@ -51,7 +51,7 @@ export function MyCard({ listResults = [], value = [], filterAutocompleteCard, s
   //   console.log(listResults[i].title);
   //   console.log(listResults[i].overview);
 
-  return (searchResults.length > 0 ? searchResults : listResults)
+  return ((searchResults?.length ?? 0) > 0 ? searchResults : listResults)
     .filter(
       (a) =>
         (filterMassive.length > 0 ? filterMassive.some((item) => a.genre_ids.includes(item)) : true) &&
