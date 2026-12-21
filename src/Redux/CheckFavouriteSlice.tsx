@@ -12,7 +12,7 @@ interface toggleArgs {
   idFilm: number;
   AddorDelete: boolean;
 }
-export const fetchFavourite = createAsyncThunk<Film[], void, { rejectValue: string }>(
+export const fetchFavourite = createAsyncThunk<number[], void, { rejectValue: string }>(
   'favourite/fetchall',
   async (_, { rejectWithValue }) => {
     try {
@@ -36,8 +36,8 @@ export const fetchFavourite = createAsyncThunk<Film[], void, { rejectValue: stri
 );
 // Добавление/удаление из избранных
 export const createPost = createAsyncThunk<
-  { idFilm: number; AddorDelete: boolean }, //1. Что вернет при успехе
-  { idFilm: number; AddorDelete: boolean }, //2. Что принимает на вход
+  toggleArgs, //1. Что вернет при успехе
+  toggleArgs, //2. Что принимает на вход
   { rejectValue: string } //3. Тип ошибки для rejectWithValue
 >('favourite/toggleFavourite', async ({ idFilm, AddorDelete }, { dispatch, rejectWithValue }) => {
   try {
@@ -67,15 +67,18 @@ interface Film {
   id: number;
   title: string;
   poster_path: string;
+  ////Остальные данные
 }
 
 interface Props {
-  favouriteItems: Film[];
+  favouriteItemsID: number[];
+  favouriteItemsIDpending: number[];
   loading: boolean;
   error: null | string;
 }
 const initialState: Props = {
-  favouriteItems: [],
+  favouriteItemsID: [],
+  favouriteItemsIDpending: [],
   loading: false,
   error: null,
 };
@@ -90,7 +93,7 @@ const Favourite = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchFavourite.fulfilled, (state, action) => {
-        state.favouriteItems = action.payload ?? [];
+        state.favouriteItemsID = action.payload ?? [];
       })
       .addCase(fetchFavourite.pending, (state) => {
         state.error = null;
@@ -100,8 +103,35 @@ const Favourite = createSlice({
         state.loading = false;
         state.error = action.payload ?? 'Не удалось обновить список избранных';
       })
+      .addCase(createPost.pending, (state, action) => {
+        state.error = null;
+        const { idFilm, AddorDelete } = action.meta.arg;
+        if (!state.favouriteItemsIDpending.includes(idFilm)) {
+          state.favouriteItemsIDpending.push(idFilm);
+        }
+        if (AddorDelete) {
+          if (!state.favouriteItemsID.includes(idFilm)) {
+            state.favouriteItemsID.push(idFilm);
+          } else {
+            state.favouriteItemsID = state.favouriteItemsID;
+          }
+        }
+      })
+      .addCase(createPost.fulfilled, (state, action) => {
+        const { idFilm } = action.meta.arg;
+        state.favouriteItemsIDpending = state.favouriteItemsIDpending.filter((a) => a !== idFilm);
+      })
       .addCase(createPost.rejected, (state, action) => {
-        state.error = action.payload ?? 'Не удалось обновить избранное';
+        state.error = action.payload ?? 'Не удалось загрузить данные';
+        const { idFilm, AddorDelete } = action.meta.arg;
+        state.favouriteItemsIDpending = state.favouriteItemsIDpending.filter((a) => a !== idFilm);
+        if (AddorDelete) {
+          state.favouriteItemsID = state.favouriteItemsID.filter((a) => a !== idFilm);
+        } else {
+          if (!state.favouriteItemsID.includes(idFilm)) {
+            state.favouriteItemsID.push(idFilm);
+          }
+        }
       });
   },
 });

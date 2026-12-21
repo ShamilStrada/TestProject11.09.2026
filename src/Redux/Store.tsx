@@ -1,9 +1,11 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import CheckMail, { InitialProps } from './CheckMailSlice';
 import { KEY, mailMiddleware } from './MiddlewareMail';
+import favouriteReducer from './CheckFavouriteSlice'
 
 const rootReducer = combineReducers({
   user: CheckMail,
+  favourite:favouriteReducer
 });
 
 const loadPersistedAuth = (): boolean => {
@@ -16,7 +18,7 @@ const loadPersistedAuth = (): boolean => {
   }
 };
 export const store = configureStore({
-  reducer: rootReducer,
+  reducer:rootReducer,
   preloadedState: {
     user: { ...InitialProps, isLoggedIn: loadPersistedAuth() },
   },

@@ -1,7 +1,7 @@
 import FormControl from '@mui/material/FormControl';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MyAutocomplete } from './MyAutocomplete';
 import { MySlider } from './SliderMy';
 import { MyFilter } from './Filter';
@@ -19,6 +19,8 @@ import { logout, loginButton } from './Redux/CheckMailSlice';
 import { CheckMailApp } from './Redux/CheckMailApp';
 import { CardBox, CheckMailBox, FilterBox } from './styled.tsx/styledBox';
 import { Tooltip } from '@mui/material';
+import { useAppDispatch } from './Redux/hook';
+import { fetchFavourite } from './Redux/CheckFavouriteSlice';
 // import { Paper } from '@mui/material';
 interface App {
   funfilter: () => void;
@@ -31,7 +33,11 @@ export function App({ funfilter }: App) {
   const [dataSearchFilm, setDataSearchFilm] = useState<[]>([]); //поиск по названию
   const isLoggedIn = useSelector((state: RootState) => state.user.isLoggedIn);
   const login = useSelector((state: RootState) => state.user.login);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();//переделанный dispatch, под типизацию для TypeScript
+//Вызов функции для обновления данных
+  useEffect(() => {
+    dispatch(fetchFavourite());
+  }, [dispatch]);
 
   const funSearchFilm = (list: []) => {
     setDataSearchFilm(list);
