@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { PayloadAction } from '@reduxjs/toolkit';
+import toast from 'react-hot-toast';
 const token = import.meta.env.VITE_TMDB_TOKEN;
 const ACCOUNT_ID = 22187086;
 //1 есть общий стор с данными об лайкнутых избранных
@@ -25,10 +25,13 @@ export const fetchFavourite = createAsyncThunk<number[], void, { rejectValue: st
         },
       });
       if (!res.ok) {
-        throw new Error('Ошибка пизданулась');
+        const errorData = await res.json().catch(() => null);
+        console.error('Детали ошибки от сервера:', errorData);
+        throw new Error(`Ошибка сервера: ${res.status}`);
       }
       const data = await res.json();
-      return data;
+      console.log('Список избранного: ', data.results);
+      return data.results.map((movie: { id: number }) => movie.id); //отбор id в массиве объектов
     } catch (error) {
       return rejectWithValue(error instanceof Error ? error.message : 'No name error');
     }
@@ -41,7 +44,7 @@ export const createPost = createAsyncThunk<
   { rejectValue: string } //3. Тип ошибки для rejectWithValue
 >('favourite/toggleFavourite', async ({ idFilm, AddorDelete }, { dispatch, rejectWithValue }) => {
   try {
-    const res = await fetch(`https://api.themoviedb.org/3/account/${ACCOUNT_ID}/favorite/movies`, {
+    const res = await fetch(`https://api.themoviedb.org/3/account/${ACCOUNT_ID}/favorite`, {
       method: 'POST',
       headers: {
         accept: 'application/json',
@@ -54,21 +57,18 @@ export const createPost = createAsyncThunk<
       ),
     });
     if (!res.ok) {
-      throw new Error('Ошибка при обновлении избранного');
+      const errorData = await res.json().catch(() => null);
+      console.error('Детали ошибки от сервера:', errorData);
+      throw new Error(`Ошибка сервера: ${res.status}`);
     }
     dispatch(fetchFavourite());
+    const data = await res.json();
+    console.log('Ответ POST:', data); //была ошибка, в том что слили строку с ответом [object, Object ]
     return { idFilm, AddorDelete };
   } catch (err: any) {
     return rejectWithValue(err instanceof Error ? err.message : 'No name error');
   }
 });
-
-interface Film {
-  id: number;
-  title: string;
-  poster_path: string;
-  ////Остальные данные
-}
 
 interface Props {
   favouriteItemsID: number[];
@@ -86,9 +86,7 @@ const Favourite = createSlice({
   name: 'favourite',
   initialState,
   reducers: {
-    clickButton: (state) => {
-      // state.favourite = !state.favourite;
-    },
+    // state.favourite = !state.favourite;
   },
   extraReducers: (builder) => {
     builder
@@ -118,13 +116,15 @@ const Favourite = createSlice({
         }
       })
       .addCase(createPost.fulfilled, (state, action) => {
-        const { idFilm } = action.meta.arg;
+        const { idFilm, AddorDelete } = action.meta.arg;
         state.favouriteItemsIDpending = state.favouriteItemsIDpending.filter((a) => a !== idFilm);
+        toast.success(AddorDelete ? 'Фильм успешно добавлен' : 'Фильм успешно удален');
       })
       .addCase(createPost.rejected, (state, action) => {
         state.error = action.payload ?? 'Не удалось загрузить данные';
         const { idFilm, AddorDelete } = action.meta.arg;
         state.favouriteItemsIDpending = state.favouriteItemsIDpending.filter((a) => a !== idFilm);
+        toast.error('Произошла ошибка');
         if (AddorDelete) {
           state.favouriteItemsID = state.favouriteItemsID.filter((a) => a !== idFilm);
         } else {

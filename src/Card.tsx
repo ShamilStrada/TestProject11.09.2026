@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 // import { AddDeleteFavouriteFilm } from "../../lib/FavouriteFilms";
 import { MyFavouriteIcon } from './MyFavouriteIcon';
 import { EveryCardBox } from './styled.tsx/styledBox';
+import { FavouriteHeart } from './Redux/CheckFavouriteApp';
 // import { createContext, useState } from "react";
 // import { useImmer } from "use-immer";
 // import { useEffect, useState } from "react";
@@ -131,7 +132,7 @@ function MiniCard({
           {/* <IconButton> */}
           {/* <FavoriteIcon sx={{color:"disabled"}} ></FavoriteIcon> */}
           {/* <FavoriteIcon onClick={()=>AddDeleteFavouriteFilm({url:`/account/${22187086}/favorite/movies`})} sx={{color:"#da1010"}} ></FavoriteIcon> */}
-          <MyFavouriteIcon id={id}></MyFavouriteIcon>
+          <FavouriteHeart id={id}></FavouriteHeart>
           {/* </IconButton> */}
         </CardActions>
         {/* </Paper>    */}

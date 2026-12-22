@@ -2,10 +2,12 @@ import { IconButton } from '@mui/material';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import { useAppDispatch, useAppSelector } from './hook';
 import { createPost } from './CheckFavouriteSlice';
+import { StyledHeart } from '../styled.tsx/styledHeart';
+import { FavoriteBorder } from '@mui/icons-material';
 
 export const FavouriteHeart = ({ id }: { id: number }) => {
-  const dispatch = useAppDispatch();
-  const favouriteIds = useAppSelector((state) => state.favourite.favouriteItemsID);
+  const dispatch = useAppDispatch(); //вызов функции из state
+  const favouriteIds = useAppSelector((state) => state.favourite.favouriteItemsID); //достать объект из state
   const pendingIds = useAppSelector((state) => state.favourite.favouriteItemsIDpending);
   const isFavourite = favouriteIds.includes(id);
   const isPending = pendingIds.includes(id);
@@ -14,8 +16,14 @@ export const FavouriteHeart = ({ id }: { id: number }) => {
     dispatch(createPost({ idFilm: id, AddorDelete: !isFavourite }));
   };
   return (
-    <IconButton onClick={handleClick} disabled={isPending}>
-      <FavoriteIcon sx={{ color: isFavourite ? 'red' : 'gray' }}></FavoriteIcon>
-    </IconButton>
+    <>
+      <StyledHeart onClick={handleClick} disabled={isPending} color={isFavourite ? 'error' : 'default'}>
+        {isFavourite ? (
+          <FavoriteIcon className='heart-active-icon'></FavoriteIcon>
+        ) : (
+          <FavoriteBorder></FavoriteBorder>
+        )}
+      </StyledHeart>
+    </>
   );
 };

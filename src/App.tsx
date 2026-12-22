@@ -21,6 +21,7 @@ import { CardBox, CheckMailBox, FilterBox } from './styled.tsx/styledBox';
 import { Tooltip } from '@mui/material';
 import { useAppDispatch } from './Redux/hook';
 import { fetchFavourite } from './Redux/CheckFavouriteSlice';
+import { Toaster } from 'react-hot-toast';
 // import { Paper } from '@mui/material';
 interface App {
   funfilter: () => void;
@@ -33,8 +34,8 @@ export function App({ funfilter }: App) {
   const [dataSearchFilm, setDataSearchFilm] = useState<[]>([]); //поиск по названию
   const isLoggedIn = useSelector((state: RootState) => state.user.isLoggedIn);
   const login = useSelector((state: RootState) => state.user.login);
-  const dispatch = useAppDispatch();//переделанный dispatch, под типизацию для TypeScript
-//Вызов функции для обновления данных
+  const dispatch = useAppDispatch(); //переделанный dispatch, под типизацию для TypeScript
+  //Вызов функции для обновления данных
   useEffect(() => {
     dispatch(fetchFavourite());
   }, [dispatch]);
@@ -59,6 +60,7 @@ export function App({ funfilter }: App) {
   }
   return (
     <>
+      <Toaster position='top-right'></Toaster>
       {login && (
         // <Box
         //   sx={{
