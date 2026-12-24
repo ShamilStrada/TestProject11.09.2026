@@ -17,7 +17,11 @@ export const FavouriteHeart = ({ id }: { id: number }) => {
   };
   return (
     <>
-      <StyledHeart onClick={handleClick} disabled={isPending} color={isFavourite ? 'error' : 'default'}>
+      <StyledHeart
+        onClick={handleClick}
+        disabled={isPending}
+        sx={{ color: isFavourite ? 'rgb(213, 7, 7)' : 'rgb(244, 9, 122)' }}
+      >
         {isFavourite ? (
           <FavoriteIcon className='heart-active-icon'></FavoriteIcon>
         ) : (

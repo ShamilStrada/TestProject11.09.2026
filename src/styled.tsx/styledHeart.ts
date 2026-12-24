@@ -16,7 +16,7 @@ export const StyledHeart = styled(IconButton)({
     backgroundColor: ' rgba(149, 6, 6, 0.05)',
   },
   '&.Mui-disabled': {
-    // color: 'rgb(255, 46, 85)',
+    color: 'rgb(213, 7, 7)',
     // opacity: 0.75,
   },
   '& .heart-active-icon': {
