@@ -1,3 +1,4 @@
+import { Box, Button, duration } from '@mui/material';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import toast from 'react-hot-toast';
 const token = import.meta.env.VITE_TMDB_TOKEN;
@@ -46,14 +47,35 @@ export const favouriteApi = createApi({
         const patchResult = dispatch(
           favouriteApi.util.updateQueryData('getFavourites', undefined, (draft) => {
             const filtered = draft.filter((item) => item !== idFilm);
-
             return AddorDelete ? [idFilm, ...filtered] : filtered;
           })
         );
         try {
           const results = (await queryFulfilled).data; //queryFulfilled — это встроенный промис (обещание) от RTK Query, который «следит» за сетевым запросом и сообщает, когда сервер ответил успехом или ошибкой.
           console.log('Ответ POST', results);
-          toast.success(AddorDelete ? 'Фильм успешно добавлен' : 'Фильм успешно удален');
+          if (AddorDelete) {
+            toast.success('Фильм успешно добавлен');
+          } else {
+            toast(
+              (t) => (
+                <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                  <span>Вы удалили фильм</span>
+                  <Button
+                    size='medium'
+                    onClick={() => {
+                      toast.dismiss(t.id);
+                      dispatch(
+                        favouriteApi.endpoints.toggleFavourite.initiate({ idFilm, AddorDelete: true })
+                      );
+                    }}
+                  >
+                    Отменить
+                  </Button>
+                </Box>
+              ),
+              { duration: 5000 }
+            );
+          }
         } catch (error) {
           toast.error('Произошла ошибка');
           patchResult.undo();
