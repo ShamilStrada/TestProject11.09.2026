@@ -1,9 +1,10 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import toast from 'react-hot-toast';
 const token = import.meta.env.VITE_TMDB_TOKEN;
 const ACCOUNT_ID = 22187086;
 
 interface toggleArgs {
-  movie: Movie;
+  idFilm: number;
   AddorDelete: boolean;
 }
 
@@ -24,28 +25,43 @@ export const favouriteApi = createApi({
     },
   }),
   endpoints: (builder) => ({
-    getFavourites: builder.query<Movie[], void>({
+    getFavourites: builder.query<number[], void>({
       query: () => 'favorite/movies?language=ru-RU',
-      transformResponse: (response: { results: Movie[] }) => response.results ?? [],
+      transformResponse: (response: { results: { id: number }[] }) => {
+        console.log('Ответ GET', response);
+        return response.results?.map((i) => i.id) ?? []; //Не забудь добавить return после добавления второго действия
+      },
     }),
     toggleFavourite: builder.mutation<unknown, toggleArgs>({
-      query: ({ movie, AddorDelete }) => ({
+      query: ({ idFilm, AddorDelete }) => ({
         url: 'favorite',
         method: 'POST',
         body: {
           media_type: 'movie',
-          media_id: movie.id,
+          media_id: idFilm,
           favorite: AddorDelete,
         },
       }),
-      async onQueryStarted({ AddorDelete, movie }, { dispatch, queryFulfilled }) {
+      async onQueryStarted({ AddorDelete, idFilm }, { dispatch, queryFulfilled }) {
         const patchResult = dispatch(
-        favouriteApi.util.updateQueryData('getFavourites', undefined,(draft)=>{
-            const filtered = draft. filter()
-        })
-        )
+          favouriteApi.util.updateQueryData('getFavourites', undefined, (draft) => {
+            const filtered = draft.filter((item) => item !== idFilm);
+
+            return AddorDelete ? [idFilm, ...filtered] : filtered;
+          })
+        );
+        try {
+          const results = (await queryFulfilled).data; //queryFulfilled — это встроенный промис (обещание) от RTK Query, который «следит» за сетевым запросом и сообщает, когда сервер ответил успехом или ошибкой.
+          console.log('Ответ POST', results);
+          toast.success(AddorDelete ? 'Фильм успешно добавлен' : 'Фильм успешно удален');
+        } catch (error) {
+          toast.error('Произошла ошибка');
+          patchResult.undo();
+        }
       },
     }),
   }),
 });
+export const { useGetFavouritesQuery, useToggleFavouriteMutation } = favouriteApi;
 //Ctrl + space =подсказка
+//Копия закэшированных данных

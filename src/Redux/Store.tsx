@@ -1,11 +1,13 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
 import CheckMail, { InitialProps } from './CheckMailSlice';
 import { KEY, mailMiddleware } from './MiddlewareMail';
-import favouriteReducer from './CheckFavouriteSlice'
+import favouriteReducer from './CheckFavouriteSlice';
+import { favouriteApi } from './RTKqueryFavourite';
 
 const rootReducer = combineReducers({
   user: CheckMail,
-  favourite:favouriteReducer
+  favourite: favouriteReducer,
+  [favouriteApi.reducerPath]: favouriteApi.reducer,
 });
 
 const loadPersistedAuth = (): boolean => {
@@ -18,11 +20,12 @@ const loadPersistedAuth = (): boolean => {
   }
 };
 export const store = configureStore({
-  reducer:rootReducer,
+  reducer: rootReducer,
   preloadedState: {
     user: { ...InitialProps, isLoggedIn: loadPersistedAuth() },
   },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(mailMiddleware),
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(mailMiddleware).concat(favouriteApi.middleware),
 });
 export type RootState = ReturnType<typeof rootReducer>; //Форма стейта//Меняли чтоб выводили из RootReducer
 //До этого брала из state
